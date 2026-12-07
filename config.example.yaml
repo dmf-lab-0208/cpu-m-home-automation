@@ -1,0 +1,37 @@
+# Example configuration. Copy to config.yaml (git-ignored) and adapt.
+# Every value below is a placeholder, not a real site.
+
+site:
+  lat: 45.0          # decimal degrees, north positive
+  lon: 9.0           # decimal degrees, east positive
+  timezone: Europe/Rome
+
+# Compass azimuth (degrees) of the outward normal of each facade.
+facades:
+  north: 0
+  east: 90
+  south: 180
+  west: 270
+
+modbus:
+  host: "MODBUS_HOST"   # address of the Modbus TCP slave (placeholder)
+  port: 502
+  unit_id: 1
+  poll_sec: 5
+
+energy:
+  battery_capacity_wh: 10200
+  export_floor_w: 70
+  soc_min_occupied_pct: 10
+  flex_soc_min_pct: 20        # no flexible loads below this SoC with little PV...
+  flex_pv_min_w: 300          # ...i.e. when PV is also below this
+  min_confidence_aggressive: 0.55
+  tank_target_c: 45
+  overcast_wm2: 450
+
+blinds:
+  wind_threshold_kmh: 50
+  wind_floor_pct: 20          # occupied + day: at most 80 % open
+  rain_floor_pct: 75
+  away_floor_pct: 75
+  default_shading_pct: 60

@@ -1,0 +1,6 @@
+# Runtime
+PyYAML>=6.0
+pymodbus>=3.6        # only needed by cpu_m.modbus_image against a real device
+
+# Tests
+pytest>=8.0
