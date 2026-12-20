@@ -1,0 +1,48 @@
+name: Validate deploy scripts
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Validate workflow YAML, shell syntax, and Python
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          class Loader(yaml.SafeLoader):
+              pass
+
+          for path in Path(".github/workflows").glob("*.yml"):
+              with path.open(encoding="utf-8") as fh:
+                  data = yaml.load(fh, Loader=Loader)
+              if not isinstance(data, dict) or "jobs" not in data:
+                  raise SystemExit(f"{path}: missing jobs")
+              print(f"yaml ok: {path}")
+          PY
+          bash -n scripts/deploy_revpi.sh
+          bash -n scripts/rollback_revpi.sh
+          bash -n scripts/revpi_restart_unit.sh
+          python -m py_compile deploy/*.py
+          python -m py_compile src/cpu_m/*.py
+
+      - name: Run unit tests
+        run: pytest -q

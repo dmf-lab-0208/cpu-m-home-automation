@@ -1,0 +1,45 @@
+name: Rollback RevPi cpu_m
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_dir:
+        description: "Backup directory created by a previous deploy, e.g. /home/pi/bak-<lot>"
+        required: true
+        type: string
+      services:
+        description: "Comma-separated systemd units to restart after restore, in order. energy_web is hard-blocked."
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Run guards and print the restore plan without writing files or restarting services"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revpi-cpu-m-deploy
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: [self-hosted, linux, revpi]
+    timeout-minutes: 30
+    steps:
+      - name: Check out rollback scripts from the default branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Restore from backup with cpu_m production guards
+        env:
+          BACKUP_DIR: ${{ inputs.backup_dir }}
+          DEPLOY_SERVICES: ${{ inputs.services }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          REVPI_PRODUCTION_ROOT: /home/pi/revpi-melissano
+          REVPI_BACKUP_PARENT: /home/pi
+        run: bash scripts/rollback_revpi.sh

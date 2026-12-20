@@ -1,0 +1,52 @@
+name: Deploy RevPi cpu_m
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref or tag of the merged release to deploy"
+        required: true
+        default: "main"
+        type: string
+      services:
+        description: "Comma-separated systemd units to restart, in order. Empty = files only. Names must match *.service files published in this repository. energy_web is hard-blocked."
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Run guards and print the plan without copying files or restarting services"
+        required: true
+        default: true
+        type: boolean
+      lot:
+        description: "Optional lot label for /home/pi/bak-<lot>/"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revpi-cpu-m-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, revpi]
+    timeout-minutes: 30
+    steps:
+      - name: Check out the requested release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Deploy with cpu_m production guards
+        env:
+          DEPLOY_SERVICES: ${{ inputs.services }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          DEPLOY_LOT: ${{ inputs.lot }}
+          REVPI_PRODUCTION_ROOT: /home/pi/revpi-melissano
+          REVPI_BACKUP_PARENT: /home/pi
+        run: bash scripts/deploy_revpi.sh

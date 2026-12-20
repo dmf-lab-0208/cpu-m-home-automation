@@ -1,0 +1,9 @@
+# Allowlist of systemd units that a deploy may restart.
+# One unit name per line. Names must match a *.service file published in this
+# repository (file stem = unit name).
+#
+# This public excerpt currently publishes no systemd unit files, so the
+# allowlist is empty: a deploy may copy files, but it cannot restart any unit
+# until real unit files are added to the repository.
+#
+# energy_web is hard-blocked even if it is later listed here.

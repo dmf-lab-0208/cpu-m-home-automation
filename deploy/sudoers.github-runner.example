@@ -1,0 +1,13 @@
+# Minimal sudoers fragment for the GitHub Actions runner user on the RevPi.
+# Install as /etc/sudoers.d/github-runner-revpi with mode 0440.
+#
+# This public repository currently publishes no systemd unit files, so no
+# restart command is granted yet. After a real unit file is added to the
+# repository, append one line per allowlisted unit:
+#
+#   github-runner ALL=(root) NOPASSWD: /bin/systemctl restart UNIT_NAME
+#
+# Never add energy_web. Never grant ALL, shell access, or unrestricted
+# systemctl.
+
+Defaults:github-runner !requiretty

@@ -1,6 +1,6 @@
 # cpu_m — home automation (code excerpts and architecture)
 
-[![tests](https://img.shields.io/badge/tests-64%20passing-brightgreen)](tests/)
+[![tests](https://img.shields.io/badge/tests-73%20passing-brightgreen)](tests/)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](requirements.txt)
 [![license](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
@@ -112,7 +112,8 @@ cpu-m-home-automation/
 ├── requirements.txt
 ├── pytest.ini
 ├── docs/
-│   └── architecture.md        data flow, decision priorities, design rules
+│   ├── architecture.md        data flow, decision priorities, design rules
+│   └── deploy-self-hosted-runner.md  RevPi self-hosted deploy (French)
 ├── src/cpu_m/
 │   ├── solar.py               sun position, facade exposure
 │   ├── circadian.py           lighting curve
@@ -122,7 +123,7 @@ cpu-m-home-automation/
 │   ├── modbus_catalog.py      register map
 │   ├── modbus_image.py        async Modbus reader
 │   └── config.py              YAML loader
-└── tests/                     64 unit tests, no hardware needed
+└── tests/                     73 unit tests, no hardware needed
 ```
 
 ## Run the tests
@@ -132,6 +133,8 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 pytest -q
 ```
+
+Self-hosted deploy onto the RevPi is documented in French in [`docs/deploy-self-hosted-runner.md`](docs/deploy-self-hosted-runner.md). The GitHub Actions workflows **Deploy RevPi cpu_m** and **Rollback RevPi cpu_m** are manual, default to a dry run, and refuse to restart any unit until a real `*.service` file is published in this repository.
 
 A quick look at the decision engine:
 
